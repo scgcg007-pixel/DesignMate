@@ -376,4 +376,48 @@ function drawThumb(w,h){
     strikeBanner('BLOOMSCROLLING',w*.5,h*.37,84*s,'#2fa82a',.025,false)}
   vignette(.35)}
 </script>
+
+<script>
+function bigText(text,cx,cy,maxw,size,fill,strokeW=18){ctx.save();ctx.font=FONT(size);let w=ctx.measureText(text).width;if(w>maxw){size*=maxw/w;ctx.font=FONT(size)}
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='#04140a';ctx.lineWidth=strokeW;ctx.strokeText(text,cx+6,cy+10);
+  ctx.shadowColor='rgba(125,255,43,.8)';ctx.shadowBlur=45;ctx.strokeStyle='#fff';ctx.lineWidth=strokeW*.5;ctx.strokeText(text,cx,cy);ctx.shadowBlur=0;
+  const g=ctx.createLinearGradient(0,cy-size*.5,0,cy+size*.5);g.addColorStop(0,fill[0]);g.addColorStop(1,fill[1]);ctx.fillStyle=g;ctx.fillText(text,cx,cy);ctx.restore();return size}
+function drawThumb2(w,h){
+  W=w;H=h;cv.width=w;cv.height=h;ctx=mctx;ctx.setTransform(1,0,0,1,0,0);cur=.7;const P=h>w,t=2.6,s=P?w/1080:h/720;
+  const ex=P?w*.5:w*.31,ey=P?h*.32:h*.5,hw=P?w*.62:w*.36,hh=P?h*.17:h*.34;
+  bg([[0,'#3a0c14'],[.55,'#140a12'],[1,'#0a3016']]);
+  // burst rays
+  for(let i=0;i<40;i++){const a=i*Math.PI/20;ctx.fillStyle=i%2?'rgba(255,60,70,.09)':'rgba(120,255,60,.09)';ctx.beginPath();ctx.moveTo(ex,ey);ctx.arc(ex,ey,Math.max(w,h)*1.2,a,a+Math.PI/40);ctx.fill()}
+  glow(ex,ey,Math.max(hw,hh)*1.7,[255,70,60],.35);
+  // eye
+  const eye=()=>{ctx.beginPath();ctx.moveTo(ex-hw,ey);ctx.quadraticCurveTo(ex,ey-2*hh,ex+hw,ey);ctx.quadraticCurveTo(ex,ey+2*hh,ex-hw,ey)};
+  ctx.save();eye();ctx.clip();
+  const sg=ctx.createRadialGradient(ex,ey,hh*.3,ex,ey,hw);sg.addColorStop(0,'#f4ece4');sg.addColorStop(.7,'#d8c6bb');sg.addColorStop(1,'#8c6256');ctx.fillStyle=sg;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='rgba(200,40,50,.35)';ctx.lineWidth=2.5*s;for(let i=0;i<16;i++){const side=i%2?1:-1,y0=ey+(R(i)-.5)*hh*1.2;ctx.beginPath();ctx.moveTo(ex+side*hw,y0);ctx.quadraticCurveTo(ex+side*hw*.7,y0+(R(i+4)-.5)*60*s,ex+side*hw*(.45+R(i+2)*.1),ey+(R(i+7)-.5)*hh*.5);ctx.stroke()}
+  // doom feed reflections in sclera
+  [[-.72,'fire'],[.72,'news']].forEach(([k,kind],i)=>{ctx.save();ctx.translate(ex+k*hw*.78,ey);ctx.rotate(k*.3);ctx.globalAlpha=.7;const pw=hh*.7,ph=hh*1.15;thumb(kind,-pw/2,-ph/2,pw,ph,t+i);ctx.fillStyle='rgba(255,40,50,.3)';ctx.fillRect(-pw/2,-ph/2,pw,ph);ctx.restore()});
+  const ir=hh*.98,ix=ex,iy=ey;
+  const ig=ctx.createRadialGradient(ix,iy,ir*.2,ix,iy,ir);ig.addColorStop(0,'#2a8a3a');ig.addColorStop(.45,'#c9892a');ig.addColorStop(.8,'#1f7a46');ig.addColorStop(1,'#04210f');ctx.fillStyle=ig;circ(ix,iy,ir);ctx.fill();
+  ctx.strokeStyle='rgba(255,230,140,.22)';ctx.lineWidth=2*s;for(let i=0;i<90;i++){const a=i*Math.PI/45;ctx.beginPath();ctx.moveTo(ix+Math.cos(a)*ir*.45,iy+Math.sin(a)*ir*.45);ctx.lineTo(ix+Math.cos(a)*ir*.95,iy+Math.sin(a)*ir*.95);ctx.stroke()}
+  ctx.fillStyle='#02120a';circ(ix,iy,ir*.5);ctx.fill();
+  glow(ix,iy,ir*.9,[130,255,90],.8);
+  ctx.save();circ(ix,iy,ir*1.0);ctx.clip();const sc=ir/330*1.0;lotus(ix,iy+ir*.62,sc,1,t);ctx.restore();
+  ctx.strokeStyle='rgba(125,255,43,.95)';ctx.lineWidth=7*s;circ(ix,iy,ir);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(ix-ir*.5,iy-ir*.5,ir*.17,ir*.1,-.7,0,7);ctx.fill();circ(ix+ir*.45,iy+ir*.5,ir*.04);ctx.fill();
+  const lg=ctx.createLinearGradient(0,ey-hh,0,ey);lg.addColorStop(0,'rgba(0,0,0,.6)');lg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=lg;ctx.fillRect(0,ey-hh,w,hh);
+  ctx.restore();
+  ctx.strokeStyle='#07070a';ctx.lineWidth=9*s;for(let i=0;i<36;i++){const u=.03+i/36*.94,x=(1-u)*(1-u)*(ex-hw)+2*u*(1-u)*ex+u*u*(ex+hw),y=(1-u)*(1-u)*ey+2*u*(1-u)*(ey-2*hh)+u*u*ey,dx=(u-.5)*70*s,L=(45+R(i)*35)*s;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dx*.5,y-L*.6,x+dx,y-L);ctx.stroke()}
+  eye();ctx.strokeStyle='#07070a';ctx.lineWidth=14*s;ctx.stroke();
+  for(let i=0;i<30;i++)sparkle(R(i)*w,R(i+9)*h,5*s+R(i+2)*12*s,.3+.5*R(i+5),i);
+  // text
+  if(P){const sc2=w/1080;pill('STOP DOOMSCROLLING',w*.5,h*.575,32*sc2);
+    strikeBanner('DOOM',w*.5,h*.665,150*sc2,'#d4182c',-.05,true);
+    bigText('BLOOM',w*.5,h*.82,w*.94,300*sc2,['#d8ff6a','#35c820'],26*sc2);
+    ctx.font=`bold ${40*sc2}px "Liberation Sans"`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('YOUR BRAIN WILL THANK YOU',w*.5,h*.92)}
+  else{const tx=w*.76;pill('STOP DOOMSCROLLING',tx,h*.14,19*s);
+    strikeBanner('DOOM',tx,h*.33,105*s,'#d4182c',-.05,true);
+    bigText('BLOOM',tx,h*.6,w*.46,200*s,['#d8ff6a','#35c820'],18*s);
+    ctx.font=`bold ${27*s}px "Liberation Sans"`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('YOUR BRAIN WILL THANK YOU',tx,h*.85)}
+  vignette(.4)}
+</script>
 </body></html>
